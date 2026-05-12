@@ -1,0 +1,76 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease 10-Year Risk Prediction</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; margin:0; padding:0; }
+        h2 { text-align: center; padding: 20px; color: #2c3e50; }
+        .container { max-width: 500px; margin: auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        label { font-weight: bold; display: block; margin-top: 15px; }
+        input { width: 100%; padding: 10px; margin-top: 5px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; }
+        button { width: 100%; padding: 14px; margin-top: 25px; font-size: 18px; background: #007bff; color: #fff; border: none; border-radius: 10px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        #result { text-align: center; margin-top: 20px; font-size: 20px; font-weight: bold; color: #28a745; }
+    </style>
+</head>
+<body>
+    <h2>Heart Disease 10-Year Risk Prediction</h2>
+    <div class="container">
+        <label>Age:</label>
+        <input type="number" id="age" placeholder="Enter Age">
+        
+        <label>Sex (Male=1, Female=0):</label>
+        <input type="number" id="sex_male" placeholder="1 for Male, 0 for Female">
+        
+        <label>Cigarettes per day:</label>
+        <input type="number" id="cigsPerDay" placeholder="Enter Cigarettes per day">
+        
+        <label>Total Cholesterol:</label>
+        <input type="number" id="totChol" placeholder="Enter Total Cholesterol">
+        
+        <label>Systolic BP:</label>
+        <input type="number" id="sysBP" placeholder="Enter Systolic BP">
+        
+        <label>Glucose:</label>
+        <input type="number" id="glucose" placeholder="Enter Glucose level">
+        
+        <button onclick="predictHeart()">Predict Risk</button>
+        <h3 id="result"></h3>
+    </div>
+
+    <script>
+        function predictHeart() {
+            let data = {
+                age: parseFloat(document.getElementById("age").value) || 0,
+                sex_male: parseInt(document.getElementById("sex_male").value) || 0,
+                cigsPerDay: parseFloat(document.getElementById("cigsPerDay").value) || 0,
+                totChol: parseFloat(document.getElementById("totChol").value) || 0,
+                sysBP: parseFloat(document.getElementById("sysBP").value) || 0,
+                glucose: parseFloat(document.getElementById("glucose").value) || 0
+            };
+
+            fetch("http://127.0.0.1:5000/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if(result.heart_prediction !== undefined){
+                    document.getElementById("result").innerText = "Predicted 10-Year Risk: " + result.heart_prediction;
+                } else {
+                    document.getElementById("result").innerText = "Error: " + result.error;
+                }
+            })
+            .catch(error => {
+                document.getElementById("result").innerText = "Error: Unable to connect to server.";
+                console.error(error);
+            });
+        }
+    </script>
+</body>
+</html>
